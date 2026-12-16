@@ -82,6 +82,7 @@ import eu.kanade.presentation.components.IndexingBannerBackgroundColor
 import eu.kanade.presentation.more.AppMigratingScreen
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoreDeepLinkEvent
 import eu.kanade.presentation.more.settings.screen.openSettings
+import eu.kanade.presentation.util.toContentTransform
 import eu.kanade.tachiyomi.data.download.DownloadCache
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.extension.ExtensionManager
@@ -137,7 +138,6 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.OpenInNew
 import mihon.icons.materialsymbols.roundedfilled.VolunteerActivism
 import mihon.presentation.core.util.isTabletUi
-import soup.compose.material.motion.animation.materialSharedAxisX
 import soup.compose.material.motion.animation.rememberSlideDistance
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.util.system.logcat
@@ -235,6 +235,7 @@ class MainActivity : BaseActivity() {
             val context = LocalContext.current
 
             var incognito by remember { mutableStateOf(false) }
+            val uiPreferences = remember { context.appGraph.uiPreferences }
             val downloadOnly by preferences.downloadedOnly.collectAsState()
             val indexing by downloadCache.isInitializing.collectAsState()
 
@@ -301,11 +302,16 @@ class MainActivity : BaseActivity() {
                     // Consume insets already used by app state banners
                     Box {
                         val slideDistance = rememberSlideDistance()
+                        val screenTransition by uiPreferences.screenTransition.collectAsState()
                         NavigatorDisplay(
                             navigator = navigator,
                             sceneStrategies = listOf(twoPaneStrategy, overlaySheetSceneStrategy),
-                            transitionSpec = { materialSharedAxisX(forward = true, slideDistance = slideDistance) },
-                            popTransitionSpec = { materialSharedAxisX(forward = false, slideDistance = slideDistance) },
+                            transitionSpec = {
+                                screenTransition.toContentTransform(forward = true, slideDistance = slideDistance)
+                            },
+                            popTransitionSpec = {
+                                screenTransition.toContentTransform(forward = false, slideDistance = slideDistance)
+                            },
                             predictivePopTransitionSpec = { predictiveBackPop() },
                             entryDecorators = listOf(
                                 rememberSaveableStateHolderNavEntryDecorator(),

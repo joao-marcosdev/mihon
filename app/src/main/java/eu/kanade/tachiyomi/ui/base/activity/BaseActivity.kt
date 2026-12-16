@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.ui.base.delegate.SecureActivityDelegate
 import eu.kanade.tachiyomi.ui.base.delegate.SecureActivityDelegateImpl
 import eu.kanade.tachiyomi.ui.base.delegate.ThemingDelegate
 import eu.kanade.tachiyomi.ui.base.delegate.ThemingDelegateImpl
+import eu.kanade.tachiyomi.util.system.applyHighestRefreshRate
 import eu.kanade.tachiyomi.util.system.prepareTabletUiContext
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -33,10 +34,18 @@ open class BaseActivity :
         super.onCreate(savedInstanceState)
 
         val uiPreferences = appGraph.uiPreferences
+        uiPreferences.highestRefreshRate.changes()
+            .onEach(::applyHighestRefreshRate)
+            .launchIn(lifecycleScope)
         uiPreferences.themeMode.changes()
             .onEach(::setAppCompatDelegateThemeMode)
             .launchIn(lifecycleScope)
-        combine(uiPreferences.appTheme.changes(), uiPreferences.themeDarkAmoled.changes(), ::Pair)
+        combine(
+            uiPreferences.appTheme.changes(),
+            uiPreferences.themeDarkAmoled.changes(),
+            uiPreferences.customThemeColor.changes(),
+            uiPreferences.customThemePaletteStyle.changes(),
+        ) { theme, amoled, customColor, customStyle -> listOf(theme, amoled, customColor, customStyle) }
             .distinctUntilChanged()
             .drop(1)
             .onEach { ActivityCompat.recreate(this) }

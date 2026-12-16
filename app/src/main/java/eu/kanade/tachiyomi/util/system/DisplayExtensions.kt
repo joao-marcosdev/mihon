@@ -3,8 +3,11 @@ package eu.kanade.tachiyomi.util.system
 import android.app.Activity
 import android.content.Context
 import android.content.res.Configuration
+import android.hardware.display.DisplayManager
 import android.os.Build
+import android.view.Display
 import android.view.View
+import androidx.core.content.getSystemService
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.TabletUiMode
 import mihon.presentation.core.util.isTabletUi
@@ -74,4 +77,32 @@ fun View.hasDisplayCutout(): Boolean {
 fun Context.isNavigationBarNeedsScrim(): Boolean {
     return Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
         InternalResourceHelper.getBoolean(this, "config_navBarNeedsScrim", true)
+}
+
+/**
+ * Asks the display for its fastest refresh rate at the current resolution. Some devices keep
+ * apps at 60 Hz unless they ask, even when the screen can do 90 or 120 Hz.
+ */
+fun Activity.applyHighestRefreshRate(enabled: Boolean) {
+    val currentDisplay = getSystemService<DisplayManager>()
+        ?.getDisplay(Display.DEFAULT_DISPLAY)
+        ?: return
+    val currentMode = currentDisplay.mode
+    val preferredModeId = if (enabled) {
+        currentDisplay.supportedModes
+            .filter {
+                it.physicalWidth == currentMode.physicalWidth &&
+                    it.physicalHeight == currentMode.physicalHeight
+            }
+            .maxByOrNull { it.refreshRate }
+            ?.modeId
+            ?: 0
+    } else {
+        0
+    }
+    val attributes = window.attributes
+    if (attributes.preferredDisplayModeId != preferredModeId) {
+        attributes.preferredDisplayModeId = preferredModeId
+        window.attributes = attributes
+    }
 }

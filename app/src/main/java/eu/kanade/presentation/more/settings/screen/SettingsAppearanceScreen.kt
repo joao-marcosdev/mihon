@@ -8,12 +8,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.domain.ui.model.AppTheme
+import eu.kanade.domain.ui.model.ScreenTransition
 import eu.kanade.domain.ui.model.TabletUiMode
 import eu.kanade.domain.ui.model.ThemeMode
+import eu.kanade.domain.ui.model.ThemePaletteStyle
 import eu.kanade.domain.ui.model.TimeFormat
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.widget.AppThemeModePreferenceWidget
 import eu.kanade.presentation.more.settings.widget.AppThemePreferenceWidget
+import eu.kanade.presentation.more.settings.widget.ThemeColorPreferenceWidget
 import eu.kanade.presentation.util.rememberIs24HourSystem
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.datetime.TimeZone
@@ -42,6 +46,7 @@ data object SettingsAppearanceScreen : SearchableSettings {
 
         return listOf(
             getThemeGroup(uiPreferences = uiPreferences),
+            getMotionGroup(uiPreferences = uiPreferences),
             getDisplayGroup(uiPreferences = uiPreferences),
         )
     }
@@ -58,6 +63,10 @@ data object SettingsAppearanceScreen : SearchableSettings {
 
         val amoledPref = uiPreferences.themeDarkAmoled
         val amoled by amoledPref.collectAsState()
+
+        val customColorPref = uiPreferences.customThemeColor
+        val customColor by customColorPref.collectAsState()
+        val isCustomTheme = appTheme == AppTheme.CUSTOM
 
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_category_theme),
@@ -78,10 +87,50 @@ data object SettingsAppearanceScreen : SearchableSettings {
                         )
                     }
                 },
+                Preference.PreferenceItem.CustomPreference(
+                    title = stringResource(MR.strings.pref_custom_theme_color),
+                ) {
+                    if (isCustomTheme) {
+                        ThemeColorPreferenceWidget(
+                            title = stringResource(MR.strings.pref_custom_theme_color),
+                            color = customColor,
+                            onColorSelected = { customColorPref.set(it) },
+                        )
+                    }
+                },
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.customThemePaletteStyle,
+                    entries = ThemePaletteStyle.entries
+                        .associateWith { stringResource(it.titleRes) },
+                    title = stringResource(MR.strings.pref_custom_theme_palette_style),
+                    visible = isCustomTheme,
+                ),
                 Preference.PreferenceItem.SwitchPreference(
                     preference = amoledPref,
                     title = stringResource(MR.strings.pref_dark_theme_pure_black),
                     visible = themeMode != ThemeMode.LIGHT,
+                ),
+            ),
+        )
+    }
+
+    @Composable
+    private fun getMotionGroup(
+        uiPreferences: UiPreferences,
+    ): Preference.PreferenceGroup {
+        return Preference.PreferenceGroup(
+            title = stringResource(MR.strings.pref_category_motion),
+            preferenceItems = listOf(
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.screenTransition,
+                    entries = ScreenTransition.entries
+                        .associateWith { stringResource(it.titleRes) },
+                    title = stringResource(MR.strings.pref_screen_transition),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.highestRefreshRate,
+                    title = stringResource(MR.strings.pref_highest_refresh_rate),
+                    subtitle = stringResource(MR.strings.pref_highest_refresh_rate_summary),
                 ),
             ),
         )

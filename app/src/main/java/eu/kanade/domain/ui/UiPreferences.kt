@@ -5,7 +5,9 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.domain.ui.model.AppTheme
+import eu.kanade.domain.ui.model.ScreenTransition
 import eu.kanade.domain.ui.model.TabletUiMode
+import eu.kanade.domain.ui.model.ThemePaletteStyle
 import eu.kanade.domain.ui.model.ThemeMode
 import eu.kanade.domain.ui.model.TimeFormat
 import eu.kanade.tachiyomi.util.system.DeviceUtil
@@ -39,6 +41,20 @@ class UiPreferences(
 
     val themeDarkAmoled: Preference<Boolean> = preferenceStore.getBoolean("pref_theme_dark_amoled_key", false)
 
+    val customThemeColor: Preference<Int> = preferenceStore.getInt("pref_custom_theme_color", DEFAULT_CUSTOM_THEME_COLOR)
+
+    val customThemePaletteStyle: Preference<ThemePaletteStyle> = preferenceStore.getEnum(
+        "pref_custom_theme_palette_style",
+        ThemePaletteStyle.EXPRESSIVE,
+    )
+
+    val screenTransition: Preference<ScreenTransition> = preferenceStore.getEnum(
+        "pref_screen_transition",
+        ScreenTransition.SLIDE,
+    )
+
+    val highestRefreshRate: Preference<Boolean> = preferenceStore.getBoolean("pref_highest_refresh_rate", true)
+
     val relativeTime: Preference<Boolean> = preferenceStore.getBoolean("relative_time_v2", true)
 
     val dateFormat: Preference<String> = preferenceStore.getString("app_date_format", "")
@@ -50,6 +66,8 @@ class UiPreferences(
     val imagesInDescription: Preference<Boolean> = preferenceStore.getBoolean("pref_render_images_description", true)
 
     companion object {
+        const val DEFAULT_CUSTOM_THEME_COLOR = 0xFF6C5CE7.toInt()
+
         fun dateFormat(format: String, locale: Locale): DateTimeFormatter = when (format) {
             "" -> DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(locale)
             else -> DateTimeFormatter.ofPattern(format, locale)
