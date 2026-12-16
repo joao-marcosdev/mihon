@@ -7,8 +7,8 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.domain.ui.model.ScreenTransition
 import eu.kanade.domain.ui.model.TabletUiMode
-import eu.kanade.domain.ui.model.ThemePaletteStyle
 import eu.kanade.domain.ui.model.ThemeMode
+import eu.kanade.domain.ui.model.ThemePaletteStyle
 import eu.kanade.domain.ui.model.TimeFormat
 import eu.kanade.tachiyomi.util.system.DeviceUtil
 import eu.kanade.tachiyomi.util.system.isDynamicColorAvailable
@@ -41,7 +41,10 @@ class UiPreferences(
 
     val themeDarkAmoled: Preference<Boolean> = preferenceStore.getBoolean("pref_theme_dark_amoled_key", false)
 
-    val customThemeColor: Preference<Int> = preferenceStore.getInt("pref_custom_theme_color", DEFAULT_CUSTOM_THEME_COLOR)
+    val customThemeColor: Preference<Int> = preferenceStore.getInt(
+        "pref_custom_theme_color",
+        DEFAULT_CUSTOM_THEME_COLOR,
+    )
 
     val customThemePaletteStyle: Preference<ThemePaletteStyle> = preferenceStore.getEnum(
         "pref_custom_theme_palette_style",
